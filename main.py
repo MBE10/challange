@@ -9,24 +9,24 @@ app = FastAPI()
 
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to Books CRUD API"}
+    return {"message": "Welcome to Cineverse"}
 
 
-@app.post("/books/", response_model=Book)
-def create_book(book: BookCreate):
-    """Creates a new book in the database"""
-    book_id = database.create_book(book)
-    return models.Book(id=book_id, **book.dict())
+@app.post("/movies/", response_model=Movie)
+def create_movie(movie: MovieCreate):
+    """Creates a new movie in the database"""
+    movie_id = database.create_movie(movie)
+    return models.Movie(id=movie_id, **movie.dict())
 
 
-@app.get("/books/{book_id}", response_model=Book)
-def read_book(book_id: int):
-    """Reads a single book from the database"""
-    books = database.read_books()
-    book = next((b for b in books if b.id == book_id), None)
-    if book is None:
-        raise HTTPException(status_code=404, detail="Book not found")
-    return book
+@app.get("/movies/{movie_id}", response_model=Movie)
+def read_movie(movie_id: int):
+    """Reads a single movie from the database"""
+    movies = database.read_movies()
+    movie = next((m for m in movies if m.id == movie_id), None)
+    if movie is None:
+        raise HTTPException(status_code=404, detail="Movie not found")
+    return movie
 
 
 @app.put("/books/{book_id}", response_model=Book)

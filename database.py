@@ -1,9 +1,10 @@
 import sqlite3
 from models import Book, BookCreate
 
+DB_FILE = "movies.db"
 
 def create_connection():
-    connection = sqlite3.connect("books.db")
+    connection = sqlite3.connect("DB_FILE")
     connection.row_factory = sqlite3.Row
     return connection
 
@@ -12,7 +13,7 @@ def create_table():
     connection = create_connection()
     cursor = connection.cursor()
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS books (
+        CREATE TABLE IF NOT EXISTS movies (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
             author TEXT NOT NULL,
@@ -28,27 +29,27 @@ def create_table():
 create_table()
 
 
-def create_book(book: BookCreate) -> int:
+def create_movie(movie: MovieCreate) -> int:
     connection = create_connection()
     cursor = connection.cursor()
     cursor.execute(
-        "INSERT INTO books (title, author, year, genre, rating) VALUES (?, ?, ?, ?, ?)",
-        (book.title, book.author, book.year, book.genre, book.rating)
+        "INSERT INTO movies (title, author, year, genre, rating) VALUES (?, ?, ?, ?, ?)",
+        (movie.title, movie.author, movie.year, movie.genre, movie.rating)
     )
     connection.commit()
-    book_id = cursor.lastrowid
+    movie_id = cursor.lastrowid
     connection.close()
-    return book_id
+    return movie_id
 
 
 
-def read_books():
+def read_movies():
     connection = create_connection()
     cursor = connection.cursor()
-    cursor.execute("SELECT * FROM books")
+    cursor.execute("SELECT * FROM movies")
     rows = cursor.fetchall()
     connection.close()
-    books = [
+    movies = [
         Book(
             id=row["id"],
             title=row["title"],
@@ -59,15 +60,15 @@ def read_books():
         )
         for row in rows
     ]
-    return books
+    return movies
 
 
-def update_book(book_id: int, book: BookCreate) -> bool:
+def update_movie(movie_id: int, movie: MovieCreate) -> bool:
     connection = create_connection()
     cursor = connection.cursor()
     cursor.execute(
-        "UPDATE books SET title=?, author=?, year=?, genre=?, rating=? WHERE id=?",
-        (book.title, book.author, book.year, book.genre, book.rating, book_id)
+        "UPDATE movies SET title=?, author=?, year=?, genre=?, rating=? WHERE id=?",
+        (movie.title, movie.author, movie.year, movie.genre, movie.rating, movie_id)
     )
     connection.commit()
     updated = cursor.rowcount
@@ -76,10 +77,10 @@ def update_book(book_id: int, book: BookCreate) -> bool:
 
 
 
-def delete_book(book_id: int) -> bool:
+def delete_movie(movie_id: int) -> bool:
     connection = create_connection()
     cursor = connection.cursor()
-    cursor.execute("DELETE FROM books WHERE id = ?", (book_id,))
+    cursor.execute("DELETE FROM movies WHERE id = ?", (movie_id,))
     connection.commit()
     deleted = cursor.rowcount
     connection.close()
